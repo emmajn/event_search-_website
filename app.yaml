@@ -1,0 +1,14 @@
+# Specifies the Python runtime and version.
+runtime: python310
+
+# Include environment variables from separate file
+includes:
+  - env_variables.yaml
+
+handlers:
+- url: /static
+  static_dir: static
+- url: /.*
+  script: auto
+
+entrypoint: gunicorn -b :$PORT 'main:app'

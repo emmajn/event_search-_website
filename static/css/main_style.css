@@ -1,0 +1,478 @@
+/* General Styling */
+body {
+    margin: 0;
+    font-family: "Times New Roman", Times, serif;
+    background-image: url('../images/background.jpg'); /* Specify the path to your image */
+    padding: 30px 50px 00px 50px; /* Add some padding around the content */
+    background-size: cover; /* Make the image cover the entire container */
+    background-position: center; /* Center the background image */
+    background-repeat: no-repeat; /* Prevent the image from repeating */
+    background-attachment: fixed;
+    min-height: calc(100vh - 60px); /* Subtract top and bottom padding from viewport height */
+    display: flex; /* Use flexbox for content centering */
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    color: white; /* Example: set text color for readability */
+    text-align: center;
+}
+a {
+    color: #0066cc;
+}
+hr {
+    border: none; /* Remove default border */
+    border-top: 1px solid white; /* Add a solid top border */
+    margin: 10px 0; /* Add vertical margin */
+    width: 100%; /* Set a specific width */
+    background-color: white; /* Ensure transparent background */
+}
+.frosted-container {
+    display: flex;
+    width: 40%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 20px 10px 20px;
+    border-radius: 15px;
+    background-color: rgba(100, 100, 100, 0.45); /* White with 50% transparency */
+    backdrop-filter: blur(4px);
+    margin-bottom: 40px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+.row-flex-container {
+    width: 100%;
+    display: flex; /* Makes the container a flex container */
+    flex-direction: row; /* Arranges flex items horizontally in a row */
+    gap: 50px; /* Applies a 20px gap between flex items */
+    box-sizing: border-box;
+}
+.col-flex-container {
+    width: 100%;
+    display: flex; /* Makes the container a flex container */
+    flex-direction: column; /* Arranges flex items horizontally in a row */
+    align-items: left;
+}
+
+/* Form Styling */
+.form-group {
+    margin-bottom: 15px; /* Adds space between form groups */
+    width: 100%;
+    align-items: left;
+    justify-content: flex-start;
+}
+.form-group label {
+    font-family: Arial, sans-serif;
+    display: block; /* Makes the label a block-level element, pushing the input to a new line */
+    margin-bottom: 5px; /* Adds a small space between the label and the input */
+    text-align: left; /* Aligns the label text to the left */
+    color: #49A8A8;
+}
+.form-group input[type="text"], input[type="number"] {
+    width: 100%; /* Makes the input box take up the full width of its container */
+    padding: 8px; /* Adds padding inside the input box */
+    border: 1px solid #ccc; /* Adds a border to the input box */
+    border-radius: 4px; /* Rounds the corners of the input box */
+    box-sizing: border-box; /* Includes padding and border in the element's total width and height */
+    background-color: rgba(255, 255, 255, 0.0);
+    color: white;
+}
+input[type="number"]:hover::-webkit-outer-spin-button,
+input[type="number"]:hover::-webkit-inner-spin-button {
+    -webkit-appearance: auto;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+input[type="number"]:hover {
+    -moz-appearance: auto;
+}
+.form-group input:active {
+    border: 1px solid blue; /* Adds a border to the input box */
+}
+.form-group label:has(+ :is(input, select):required)::after {
+    content: "*";
+    color: red; /* Makes the asterisk red */
+    font-weight: bold; /* Makes the asterisk bold */
+    margin-left: 3px; /* Adds a small space between the label text and the asterisk */
+}
+.required-asterisk {
+    color: red;
+    margin-left: 0.25rem;
+}
+.form-group select {
+    width: 100%; /* Makes the input box take up the full width of its container */
+    padding: 8px; /* Adds padding inside the input box */
+    border: 1px solid #ccc; /* Adds a border to the input box */
+    border-radius: 4px; /* Rounds the corners of the input box */
+    box-sizing: border-box; /* Includes padding and border in the element's total width and height */
+    background-color: rgba(255, 255, 255, 0.0);
+    color: white;
+}
+.form-group select option {
+    background-color: #AFB1B3;
+    color: black;
+    border: 0px;
+    padding: 8px;
+}
+.form-group button {
+    padding: 10px 20px;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 
+        0 4px 8px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+    position: relative;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+/* SEARCH button (orange) */
+.form-group button[type="submit"] {
+    background: linear-gradient(145deg, #ff7a1a, #e55a00);
+}
+.form-group button[type="submit"]:hover {
+    cursor: pointer;
+    background: linear-gradient(145deg, #ff8a2a, #ff7a1a);
+    box-shadow: 
+        0 6px 12px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+.form-group button[type="submit"]:active {
+    background: linear-gradient(145deg, #e55a00, #cc4f00);
+    box-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(0, 0, 0, 0.2),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(1px);
+}
+
+/* CLEAR button (blue) */
+.form-group button[type="reset"] {
+    background: linear-gradient(145deg, #5566c3, #3344a3);
+}
+
+.form-group button[type="reset"]:hover {
+    cursor: pointer;
+    background: linear-gradient(145deg, #6677d3, #5566c3);
+    box-shadow: 
+        0 6px 12px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+.form-group button[type="reset"]:active {
+    background: linear-gradient(145deg, #3344a3, #2233a3);
+    box-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(0, 0, 0, 0.2),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(1px);
+}
+
+
+/* Not Found Banner */
+.no_results_banner {
+    display: flex;
+    width: 75%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    color: red;
+    background-color: white;
+    margin: 30px 00px 20px 0px;
+}
+
+
+/* Event Table Styles */
+.events-table{
+    width: 70%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+    color: black;
+    background-color: white;
+    border: 2px solid black;
+}
+.events-table thead {
+    box-shadow: 0 0px 25px 0px rgba(0, 0, 0, 0.3); /* Example: Slightly larger shadow on hover */
+}
+.events-table th {
+    padding: 8px;
+    text-align: center;
+    border: 2px solid black;
+    font-weight: bold;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+.events-table td {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    text-align: center;
+    border: 2px solid black;
+}
+
+/* Column width adjustments */
+.events-table th:nth-child(1),
+.events-table td:nth-child(1) {
+    width: 15%; /* Date column - wider */
+}
+
+.events-table th:nth-child(2),
+.events-table td:nth-child(2) {
+    width: 15%; /* Icon column - wider */
+    padding-left: 10px;
+    padding-right: 10px;
+}
+.events-table th:nth-child(3),
+.events-table td:nth-child(3) {
+    width: 40%; /* Event column - narrower */
+}
+.events-table th:nth-child(4),
+.events-table td:nth-child(4) {
+    width: 15%; /* Genre column */
+}
+.events-table th:nth-child(5),
+.events-table td:nth-child(5) {
+    width: 15%; /* Venue column */
+}
+.events-table th:not(.non-filterable):hover {
+    background-color: #e6e6e6;
+    cursor: pointer;
+}
+.events-table th:not(.non-filterable):hover::after {
+    content: '↕';
+    margin-left: 5px;
+    font-size: 0.8em;
+    opacity: 0.5;
+}
+.events-table th.asc:not(.non-filterable)::after {
+    content: '↑';
+    opacity: 1;
+}
+.events-table th.desc:not(.non-filterable)::after {
+    content: '↓';
+    opacity: 1;
+}
+.events-table img {
+    width: 100%;        /* Set your desired width */
+    object-fit: cover;   /* This ensures the image covers the area while maintaining aspect ratio */
+    object-position: center; /* Centers the image within the element */
+    display: block;      /* Removes extra space below the image */
+    margin: 0 auto;      /* Centers the image horizontally in the cell */
+}
+.event-name:hover{
+    cursor: pointer;
+    color: blue;
+}
+
+
+/* Event Details Styles */
+.event-info {
+    flex-direction: column;
+    align-items: left;
+    text-align: left;
+    margin: 0px 0px 20px 0px;
+    padding: 0px;
+}
+.event-info p {
+    margin: 0px;
+    padding: 0px;
+}
+.event-info p:first-child {
+    color: #81ffd8ff;
+    font-size: 24px;
+}
+.detail-inline-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: left;
+    text-align: left;
+    margin: 0px;
+    padding: 0px;
+    color: white;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+.detail-inline-list .separator {
+    color: white;
+    margin: 0 5px; /* Adds space around the separator */
+}
+/* Ticket Status box */
+.status-box {
+    background-color: #f0f0f0; /* Will be overwritten depending on status */
+    border: 2px solid currentColor;
+    width: fit-content;
+    border-radius: 5px; /* Slightly rounded corners */
+    color: white;
+}
+.event-title {
+    font-size: 32px;
+    margin: 0px 0px 10px 0px;
+}
+.seat-map-container {
+    flex: 1;
+    min-width: 50%; /* Give it a minimum width to ensure visibility */
+    max-width: 50%; /* Ensure it doesn't take more than half the container */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent image from spilling out */
+}
+
+.event-seat-image {
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 400px;
+    object-fit: contain;
+    margin: 0px;
+    display: block;
+    box-sizing: border-box;
+}
+
+
+/* Styling for Venue container*/
+.venue-expand {
+    display: flex;
+    width: 100%;
+    font-size: 30px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding-bottom: 30px;
+    color: rgb(200, 200, 200);
+}
+.venue-expand:hover {
+    color: white;
+}
+.chevron-down {
+    display: inline-block; /* Allows width/height and positioning */
+    width: 50px; /* Adjust for desired width of the chevron */
+    height: 50px; /* Adjust for desired height of the chevron */
+    border-bottom: 2px solid rgb(200, 200, 200);
+    border-right: 2px solid rgb(200, 200, 200);
+    transform: rotate(45deg); /* Rotates the square to form a chevron */
+    box-sizing: border-box; /* Ensures padding/border are included in width/height */
+}
+.chevron-down:hover {
+    display: inline-block; /* Allows width/height and positioning */
+    width: 50px; /* Adjust for desired width of the chevron */
+    height: 50px; /* Adjust for desired height of the chevron */
+    border-bottom: 8px solid white; /* Adjust border-width for thickness */
+    border-right: 8px solid white; /* Adjust border-width for thickness */
+    transform: rotate(45deg); /* Rotates the square to form a chevron */
+    box-sizing: border-box; /* Ensures padding/border are included in width/height */
+    cursor: pointer;
+}
+.venue-container {
+    display: flex;
+    width: 50%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-radius: 15px;
+    background-color: white;
+    backdrop-filter: blur(1px);
+    margin-bottom: 20px;
+    border: 2px solid black;
+    outline: 1px solid black;
+    outline-offset: -15px; /* Moves the outline inside the border */
+}
+.venue-title {
+    font-size: 30px;
+    text-decoration: underline;
+    color: black;
+    margin:15px 0px 15px 0px;
+}
+.venue-logo {
+    width: 30%;
+    height: auto;
+    object-fit: contain;
+    margin: 0px;
+    justify-content: center;
+    align-items: center;
+}
+.venue-row-flex-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    color: black;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    margin-top: 15px;
+}
+.venue-row-flex-container > * {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* Address Styling */
+.address-container {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 10px;
+}
+.address-label {
+    font-weight: bold;
+    color: black;
+    margin-right: 10px;
+    text-align: right;
+    min-width: 80px;
+    flex-shrink: 0;
+}
+.address-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.address-line {
+    color: black;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+.google-maps-link {
+    color: #0066cc;
+    text-decoration: underline;
+    font-size: 20px;
+    margin-top: 8px;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+.google-maps-link:hover {
+    color: #004499;
+    text-decoration: none;
+}
+.vertical-separator {
+    width: 1px;
+    height: 160px;
+    background-color: black;
+    flex-shrink: 0;
+    flex: 0 0 auto;
+    margin-bottom: 15px;
+}
+.other-events-link {
+    color: #0066cc;
+    text-decoration: underline;
+    font-size: 20px;
+    display: inline-block;
+}
+.other-events-link:hover {
+    color: #004499;
+    text-decoration: none;
+}

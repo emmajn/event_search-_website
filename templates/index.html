@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/main_style.css"> <!-- Link to your CSS file -->
+</head>
+<body>
+<form class="frosted-container" id="event-search-form">
+    <p class="event-title">Events Search</p>
+    <hr>
+    <div class="form-group">
+        <label for="keyword">Keyword</label>
+        <input type="text" id="keyword" name="keyword" required autocomplete="off">
+    </div>
+    <div class="row-flex-container">
+        <div class="form-group">
+            <label for="distance">Distance (miles)</label>
+            <input type="number" id="distance" name="distance" min="0" placeholder="10" pattern="^[1-9]\d*$">
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="Default" selected>Default</option>
+                <option value="Music">Music</option>
+                <option value="Sports">Sports</option>
+                <option value="ArtsTheater">Arts & Theater</option>
+                <option value="Film">Film</option>
+                <option value="Miscellaneous">Miscellaneous</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <div style="display: flex; flex-direction: row; ">
+            <label for="location">Location<span class="required-asterisk">*</span></label>
+            <input type="checkbox" id="locationCheckbox" name="locationCheckbox" value="false"
+                   onchange="clearLocationField()">
+            <label for="locationCheckbox" style="color: gray; font-family: Times New Roman, sans-serif;">Auto-detect Location</label>
+        </div>
+        <input type="text" id="location" name="location" required autocomplete="off">
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="row-flex-container" style="gap: 2px;">
+            <button type="submit" style="background-color: #FD6504;" >SEARCH</button>
+            <button type="reset" style="background-color: #445CB3;" >CLEAR</button>
+        </div>
+    </div>
+</form>
+</body>
+<script>
+    let currentSort = { column: null, direction: 'asc' };
+    const form = document.getElementById("event-search-form")
+    function removeDetailsCard(itemId) {
+        let event_details = document.getElementById(itemId);
+        if (event_details) { event_details.remove() }
+    }
+    function checkField(field) {
+        if (field === "" || field === null || field === undefined || field === "undefined" || field == "null" || field === "Undefined") {
+            return false;
+        }
+        return true;
+    }
+    function removeSearchResults() {
+        removeDetailsCard('no_results');
+        removeDetailsCard('events-table')
+        removeDetailsCard('event-details')
+        removeDetailsCard('venue-expand')
+        removeDetailsCard('venue-details')
+    }
+    function clearLocationField() {
+        const locationField = document.getElementById('location');
+        const checkbox = document.getElementById('locationCheckbox');
+        
+        if (checkbox.checked) {
+            // Auto-detect location is checked
+            locationField.style.display = "none";
+            locationField.removeAttribute('required');
+            locationField.value = ""; // Clear any existing value
+        } else {
+            // Manual location entry
+            locationField.style.display = "block";
+            locationField.setAttribute('required', 'required');
+        }
+    }
+    // Add checkmark functionality to category dropdown
+    const categorySelect = document.getElementById('category');
+    
+    // Store original option texts
+    const originalTexts = Array.from(categorySelect.options).map(option => option.textContent);
+    
+    // Show checkmarks when dropdown opens
+    categorySelect.addEventListener('focus', function() {
+        Array.from(this.options).forEach((option, index) => {
+            if (index === this.selectedIndex) {
+                option.textContent ='✓ ' + originalTexts[index];
+            } else {
+                option.textContent = originalTexts[index];
+            }
+        });
+    });
+    
+    // Remove checkmarks when dropdown closes
+    categorySelect.addEventListener('blur', function() {
+        Array.from(this.options).forEach((option, index) => {
+            option.textContent = originalTexts[index];
+        });
+    });
+    
+    // Handle selection change
+    categorySelect.addEventListener('change', function() {
+        // Reset all options to original text
+        Array.from(this.options).forEach((option, index) => {
+            option.textContent = originalTexts[index];
+        });
+    });
+
+    form.addEventListener('reset', async (event) => {
+        const locationField = document.getElementById('location');
+        const checkbox = document.getElementById('locationCheckbox');
+        
+        // Reset location field to visible and required
+        locationField.style.display = "block";
+        locationField.setAttribute('required', 'required');
+        checkbox.checked = false;
+        
+        // Reset category options to original text on reset
+        Array.from(categorySelect.options).forEach((option, index) => {
+            option.textContent = originalTexts[index];
+        });
+        
+        removeSearchResults()
+    }
+    )
+    form.addEventListener('submit', async (event) => {
+        // Prevent the form's default submission behavior (stops page reload)
+        event.preventDefault();
+
+        // start with clean slate
+        removeSearchResults();
+
+        let keyword = document.getElementById('keyword').value;
+        let distance = document.getElementById('distance').value;
+        if (distance == '') {
+            distance = document.getElementById('distance').placeholder;
+        }
+        let category = document.getElementById('category').value;
+        let location = document.getElementById('location').value;
+        let locationCheckbox = document.getElementById('locationCheckbox').checked;
+        
+        try {
+            let lat, lng;
+            
+            if (locationCheckbox) {
+                // Get IPInfo token from backend, then call IPInfo API from JavaScript
+                const tokenResponse = await fetch('/ipinfo-token');
+                const tokenData = await tokenResponse.json();
+                
+                // Call IPInfo API directly from JavaScript (gets user's location, not server's)
+                const ipinfoResponse = await fetch(`https://ipinfo.io/?token=${tokenData.token}`);
+                const ipinfoData = await ipinfoResponse.json();
+                
+                if (ipinfoData.loc) {
+                    [lat, lng] = ipinfoData.loc.split(',').map(coord => parseFloat(coord));
+                } else {
+                    throw new Error('Could not get location from IPInfo');
+                }
+            } else {
+                // Get location from Google Geocoding API via secure backend proxy
+                const geocodingResponse = await fetch(`/geocode?address=${encodeURIComponent(location)}`);
+                const geocodingData = await geocodingResponse.json();
+                
+                if (geocodingData.results && geocodingData.results.length > 0) {
+                    lat = geocodingData.results[0].geometry.location.lat;
+                    lng = geocodingData.results[0].geometry.location.lng;
+                } else {
+                    throw new Error('Could not geocode location');
+                }
+            }
+            
+            let search_url = `/search?keyword=${encodeURIComponent(keyword)}&distance=${encodeURIComponent(distance)}&category=${encodeURIComponent(category)}&location=${encodeURIComponent(location)}&lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`
+            const response = await fetch(search_url);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const event_data = await response.json();
+            console.log('Received event_data:', event_data);
+            if (event_data.length === 0) {
+                addNoResults()
+            } else {
+                tabulateEvents(event_data)
+            }
+        } catch (error) {
+            console.error('Error fetching event_data:', error);
+            addNoResults()
+        }
+    }
+    )
+    function addNoResults() {
+        removeDetailsCard('no_results')
+
+        const no_results_div = document.createElement('div');
+        no_results_div.className = 'no_results_banner';
+        no_results_div.id = 'no_results';
+        no_results_div.textContent = 'No records found';
+        document.body.appendChild(no_results_div)
+    }
+    function createVenueInfoCard(venue_data) {
+        // Start with a clean slate
+        removeDetailsCard('venue-details')
+        removeDetailsCard('venue-expand')
+        removeDetailsCard('no_results')
+
+        var venueCard = document.createElement('div');
+        venueCard.className = 'venue-container';
+        venueCard.id = 'venue-details';
+        let venueTitle = document.createElement("p");
+        venueTitle.textContent = (venue_data?.name || "");
+        venueTitle.className = "venue-title";
+        venueCard.appendChild(venueTitle);
+
+        var venueLogoScr = venue_data?.images?.[0]?.url;
+        if (venueLogoScr) {
+            let venueLogo = document.createElement('img');
+            venueLogo.src = venueLogoScr;
+            venueLogo.className = "venue-logo";
+            venueCard.appendChild(venueLogo);
+        }
+
+        var addressAndLinksContainer = document.createElement('div');
+        addressAndLinksContainer.className = "venue-row-flex-container";
+        venueCard.appendChild(addressAndLinksContainer);
+
+        // Add Address
+        console.log('Venue data structure:', venue_data);
+        console.log('Address structure:', venue_data?.address);
+        
+        // Handle address data - it might be an object with line1 property or an array
+        let streetAddress = "";
+        if (venue_data?.address) {
+            if (Array.isArray(venue_data.address)) {
+                // If address is an array
+                streetAddress = venue_data.address.map(address => address.line1).filter(line => line && line.trim()).join(", ");
+            } else if (venue_data.address.line1) {
+                // If address is an object with line1 property
+                streetAddress = venue_data.address.line1;
+            }
+        }
+        
+        let city = venue_data?.city?.name;
+        let state = venue_data?.state?.stateCode;
+        let postalCode = venue_data?.postalCode;
+        
+        // Create address container
+        let addressAndMapsContainer = document.createElement('div');
+        let addressContainer = document.createElement('div');
+        let addressLabel = document.createElement('span');
+
+        addressAndMapsContainer.className = "col-flex-container";
+        addressContainer.className = "address-container";
+        addressAndMapsContainer.appendChild(addressContainer);       
+        // Create address label
+        addressLabel.className = "address-label";
+        addressLabel.textContent = "Address: ";
+        addressContainer.appendChild(addressLabel);
+        
+        // Create address content
+        let addressContent = document.createElement('div');
+        addressContent.className = "address-content";
+        
+        // Format address lines
+        if (streetAddress) {
+            let streetLine = document.createElement('div');
+            streetLine.className = "address-line";
+            streetLine.textContent = streetAddress;
+            addressContent.appendChild(streetLine);
+        }
+        
+        if (city && state) {
+            let cityStateLine = document.createElement('div');
+            cityStateLine.className = "address-line";
+            cityStateLine.textContent = `${city}, ${state}`;
+            addressContent.appendChild(cityStateLine);
+        }
+        
+        if (postalCode) {
+            let postalLine = document.createElement('div');
+            postalLine.className = "address-line";
+            postalLine.textContent = postalCode;
+            addressContent.appendChild(postalLine);
+        }
+        
+        addressContainer.appendChild(addressContent);
+        
+        // Add Google Maps link
+        if (streetAddress || (city && state)) {
+            let mapsLink = document.createElement('a');
+            mapsLink.textContent = "Open in Google Maps";
+            mapsLink.target = "_blank";
+            mapsLink.rel = "nofollow";
+            mapsLink.className = "google-maps-link";
+            
+            // Build the address string for the URL
+            let addressForUrl = "";
+            if (streetAddress) {
+                addressForUrl += streetAddress;
+            }
+            if (city && state) {
+                if (addressForUrl) addressForUrl += ", ";
+                addressForUrl += `${city}, ${state}`;
+            }
+            if (postalCode) {
+                if (addressForUrl) addressForUrl += " ";
+                addressForUrl += postalCode;
+            }
+            
+            // Encode the address for the URL
+            let encodedAddress = encodeURIComponent(addressForUrl);
+            mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+            
+            addressAndMapsContainer.appendChild(mapsLink);
+        }
+
+        addressAndLinksContainer.appendChild(addressAndMapsContainer);
+
+        let otherEventsUrl = venue_data?.url;
+        if (otherEventsUrl) {
+            // Add vertical separator
+            let verticalSeparator = document.createElement('div');
+            verticalSeparator.className = "vertical-separator";
+            addressAndLinksContainer.appendChild(verticalSeparator);
+            
+            let otherEvents = document.createElement('a');
+            otherEvents.textContent = "More Events at this Venue";
+            otherEvents.href = otherEventsUrl;
+            otherEvents.target = "_blank";
+            otherEvents.rel = "nofollow";
+            otherEvents.className = "other-events-link";
+            addressAndLinksContainer.appendChild(otherEvents);
+        }
+        return venueCard;
+    }
+    async function openVenueDetails(venue_name) {
+        try {
+            let search_url = `/venues?venue_name=${encodeURIComponent(venue_name)}`
+            const response = await fetch(search_url);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const venue_data = await response.json();
+            if (Object.keys(venue_data).length === 0) {
+                throw new Error(`Found No Venue Details!`);
+            }
+            let venueDetails = createVenueInfoCard(venue_data);
+            document.body.appendChild(venueDetails);
+        } catch (error) {
+            console.error('Error fetching venue details:', error);
+            addNoResults()
+        }
+    }
+    function createEventInfoCard(event_data) {
+        let fieldsOfInterest = ["Date", "Artist/Team", "Venue", "Genres", "Price Ranges", "Ticket Status", "Buy Tickets at:"];
+
+        // first make the container for the Event details
+        let eventContainer = document.createElement('div');
+        eventContainer.className = 'frosted-container';
+        eventContainer.id = 'event-details';
+        eventContainer.style.width = '50%';
+        eventContainer.style.marginBottom = '20px';
+        let eventTitle = document.createElement("p");
+
+
+        eventTitle.textContent = (event_data?.name || "");
+        eventTitle.className = "event-title";
+        eventContainer.appendChild(eventTitle);
+        
+        let detailsContainer = document.createElement('div');
+        detailsContainer.className = 'row-flex-container';
+        detailsContainer.style.gap = '0px';
+        eventContainer.appendChild(detailsContainer);
+        
+        // then make the text column
+        let eventTextColumn = document.createElement('div');
+        eventTextColumn.className = "col-flex-container"
+
+        // add Date
+        for (let i = 0; i < fieldsOfInterest.length; i++) {
+            let eventDetailFieldContainer = document.createElement('div');
+            eventDetailFieldContainer.className = "event-info"
+            let detailLabel = document.createElement('p');
+            detailLabel.textContent = fieldsOfInterest[i]
+            eventDetailFieldContainer.appendChild(detailLabel);
+            
+            let hasData = false; // Flag to track if field has meaningful data
+            
+            if (fieldsOfInterest[i] === "Date") {
+                var fieldDetails = document.createElement('p');
+                let dateText = (event_data?.dates?.start?.localDate || "") + " " + (event_data?.dates?.start?.localTime || "");
+                fieldDetails.textContent = dateText;
+                hasData = checkField(event_data?.dates?.start?.localDate) || checkField(event_data?.dates?.start?.localTime);
+            } else if (fieldsOfInterest[i] === "Artist/Team") {
+                var fieldDetails = document.createElement('p');
+                fieldDetails.className = "detail-inline-list";
+                let validPerformers = [];
+                event_data?._embedded?.attractions?.forEach(performer => {
+                    if (checkField(performer?.name)) {
+                        validPerformers.push(performer);
+                        hasData = true;
+                    }
+                });
+                
+                // Create links and join them with " | "
+                validPerformers.forEach((performer, index) => {
+                    let artistLink = document.createElement('a');
+                    artistLink.href = (performer?.url || "");
+                    artistLink.textContent = (performer?.name || "");
+                    artistLink.target = "_blank";
+                    artistLink.rel="noopener noreferrer";
+                    fieldDetails.appendChild(artistLink);
+                    
+                    // Add separator " | " between links (not after the last one)
+                    if (index < validPerformers.length - 1) {
+                        let separator = document.createElement('span');
+                        separator.textContent = " | ";
+                        separator.className = "separator";
+                        fieldDetails.appendChild(separator);
+                    }
+                });
+            } else if (fieldsOfInterest[i] === "Venue") {
+                var fieldDetails = document.createElement('p');
+                let venueName = (event_data?._embedded?.venues?.[0]?.name || "");
+                fieldDetails.textContent = venueName;
+                hasData = checkField(venueName);
+            } else if (fieldsOfInterest[i] === "Genres") {
+                var fieldDetails = document.createElement('p');
+                fieldDetails.className = "detail-inline-list";
+                let genreFields = ["subGenre", "genre", "segment","subType", "type"];
+                let validGenres = [];
+                genreFields.forEach(field => {
+                    let genreName = event_data?.classifications?.[0]?.[field]?.name;
+                    if (checkField(genreName)) {
+                        validGenres.push(genreName);
+                        hasData = true;
+                    }
+                });
+                
+                // Create genre spans and join them with " | "
+                validGenres.forEach((genreName, index) => {
+                    let genre = document.createElement('span');
+                    genre.textContent = genreName;
+                    fieldDetails.appendChild(genre);
+                    
+                    // Add separator " / " between genres (not after the last one)
+                    if (index < validGenres.length - 1) {
+                        let separator = document.createElement('span');
+                        separator.textContent = " | ";
+                        separator.className = "separator";
+                        fieldDetails.appendChild(separator);
+                    }
+                });
+            } else if (fieldsOfInterest[i] === "Price Ranges") {
+                var fieldDetails = document.createElement('p');
+                if (event_data?.priceRanges && event_data.priceRanges.length > 0) {
+                    let priceRange = event_data.priceRanges[0];
+                    let minPrice = priceRange.min;
+                    let maxPrice = priceRange.max;
+                    let currency = priceRange.currency || "USD";
+                    fieldDetails.textContent = `${currency} ${minPrice} - ${maxPrice}`;
+                    hasData = true;
+                } else {
+                    fieldDetails.textContent = "N/A";
+                    hasData = false; // Don't show "N/A" fields
+                }
+            } else if (fieldsOfInterest[i] === "Ticket Status") {
+                let statusColorKey = {
+                    "onsale": "Green",
+                    "offsale": "Red",
+                    "canceled": "Black",
+                    "postponed": "Orange",
+                    "rescheduled": "Orange",
+                };
+                let statusDisplayKey = {
+                    "onsale": "On Sale",
+                    "offsale": "Off Sale",
+                    "canceled": "Canceled",
+                    "postponed": "Postponed",
+                    "rescheduled": "Rescheduled",
+                };
+                var fieldDetails = document.createElement('p');
+                fieldDetails.className = "status-box";
+                let status = event_data?.dates?.status?.code;
+                if (checkField(status)) {
+                    fieldDetails.textContent = statusDisplayKey[status];
+                    fieldDetails.style.backgroundColor = statusColorKey[status];
+                    fieldDetails.style.borderColor =  statusColorKey[status];
+                    hasData = true;
+                }
+            } else if (fieldsOfInterest[i] === "Buy Tickets at:") {
+                var fieldDetails = document.createElement('a');
+                let ticketUrl = (event_data?.url || "");
+                fieldDetails.href = ticketUrl;
+                fieldDetails.textContent = ("Ticketmaster");
+                fieldDetails.target = "_blank";
+                fieldDetails.rel="noopener noreferrer";
+                hasData = checkField(ticketUrl);
+            }
+
+            // Only append the field if it has meaningful data
+            if (hasData) {
+                eventDetailFieldContainer.appendChild(fieldDetails);
+                eventTextColumn.appendChild(eventDetailFieldContainer);
+            }
+        }
+        detailsContainer.appendChild(eventTextColumn);
+
+        // then make the image column
+        if (checkField(event_data?.seatmap?.staticUrl)) {
+            let imageContainer = document.createElement('div');
+            imageContainer.className = "seat-map-container";
+            
+            let eventSeatImage = document.createElement('img');
+            eventSeatImage.src = (event_data?.seatmap?.staticUrl);
+            eventSeatImage.className = "event-seat-image";
+            
+            imageContainer.appendChild(eventSeatImage);
+            detailsContainer.appendChild(imageContainer);
+        }
+
+
+        let venueExpand = document.createElement('div');
+        venueExpand.className = "venue-expand";
+        venueExpand.id = "venue-expand";
+        venueExpand.textContent = "Show Venue Details";
+        let chevron = document.createElement('div');
+        chevron.className = "chevron-down";
+        venueExpand.appendChild(chevron);
+        chevron.addEventListener("click", () => openVenueDetails(event_data?._embedded?.venues?.[0]?.name));
+
+        document.body.appendChild(eventContainer);
+        document.body.appendChild(venueExpand);
+        
+    }
+    async function openEventDetails(event_id) {
+        // Start with clean slate
+        removeDetailsCard('event-details')
+        removeDetailsCard('venue-expand')
+        removeDetailsCard('venue-details')
+        try {
+            let search_url = `/event_details?event_id=${encodeURIComponent(event_id)}`
+            const response = await fetch(search_url);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const event_data = await response.json();
+            if (Object.keys(event_data).length === 0) {
+                throw new Error(`Found No Event Details!`);
+            }
+            createEventInfoCard(event_data);
+        } catch (error) {
+            console.error('Error fetching event details:', error);
+            addNoResults()
+        }
+    }
+    function create_and_add_event_cell(key, value, event_id, row) {
+        const cell = document.createElement('td');
+        let cell_value;
+        if (key === "icon") {
+            cell_value = document.createElement('img');
+            cell_value.src = value;
+            cell_value.className = 'event-image';
+        } else if (key === "name") {
+            cell_value = document.createElement('span');
+            cell_value.className = "event-name";
+            cell_value.textContent = value;
+            cell_value.addEventListener("click", () => openEventDetails(event_id))
+        }
+        else {
+            cell_value = document.createElement('p')
+            cell_value.textContent = value;
+            cell_value.style.whiteSpace = 'pre-line';
+        }
+        cell.appendChild(cell_value)
+        row.appendChild(cell);
+        return row;
+    }
+    function tabulateEvents(events) {
+        // Create table element
+        const table = document.createElement('table');
+        table.className = 'events-table';
+        table.id = 'events-table';
+
+        // Create table header
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        const headers = [
+            { text: 'Date', filterable: true },
+            { text: 'Icon', filterable: false },  // Probably don't want to filter images
+            { text: 'Event', filterable: true },
+            { text: 'Genre', filterable: true },
+            { text: 'Venue', filterable: true }
+        ];
+        // Add header cells
+        headers.forEach((header, columnIndex) => {
+            const th = document.createElement('th');
+            th.textContent = header.text;
+            if (header.filterable) {
+                th.addEventListener('click', () => sortTable(columnIndex, header.text));
+            } else {
+                th.classList.add('non-filterable');
+            }
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        // Create table body
+        const tbody = document.createElement('tbody');
+
+        // Add data rows
+        for (const event of events ) {
+            const row = document.createElement('tr');
+            let event_date = (event?.dates?.start?.localDate || "") + "\n" + (event?.dates?.start?.localTime || "");
+            let event_icon = (event?.images?.[0]?.url || "");
+            let event_name = (event?.name || "");
+            let event_genre = (event?.classifications?.[0]?.segment?.name || "");
+            let event_venue = (event?._embedded?.venues?.[0]?.name || "");
+            let event_event_id = (event?.id || "");
+            create_and_add_event_cell("date", event_date, event_event_id, row)
+            create_and_add_event_cell("icon", event_icon, event_event_id, row)
+            create_and_add_event_cell("name", event_name, event_event_id, row)
+            create_and_add_event_cell("genre", event_genre, event_event_id, row)
+            create_and_add_event_cell("venue", event_venue, event_event_id, row)
+            tbody.appendChild(row);
+        }
+        table.appendChild(tbody);
+        document.body.appendChild(table);
+        function sortTable(columnIndex, columnName) {
+            const table = document.getElementById('events-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.rows);
+
+            // Toggle sort direction if clicking the same column
+            if (currentSort.column === columnName) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = columnName;
+                currentSort.direction = 'asc';
+            }
+
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim().toLowerCase();
+                let bValue = b.cells[columnIndex].textContent.trim().toLowerCase();
+
+                // For numeric columns (like date if in timestamp)
+                if (!isNaN(aValue) && !isNaN(bValue)) {
+                    aValue = parseFloat(aValue);
+                    bValue = parseFloat(bValue);
+                    return currentSort.direction === 'asc' ? aValue - bValue : bValue - aValue;
+                }
+
+                // For text columns
+                if (aValue < bValue) return currentSort.direction === 'asc' ? -1 : 1;
+                if (aValue > bValue) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            // Clear and re-add rows in new order
+            while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+            rows.forEach(row => tbody.appendChild(row));
+
+            // Update sort indicators (optional)
+            document.querySelectorAll('th').forEach((th, i) => {
+                th.textContent = headers[i].text;
+                if (i === columnIndex) {
+                    th.textContent += currentSort.direction === 'asc' ? ' ↑' : ' ↓';
+                }
+            });
+        }
+    }
+</script>
+</html>
